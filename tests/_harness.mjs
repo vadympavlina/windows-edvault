@@ -32,6 +32,8 @@ export async function newPage(ctx, errors) {
   p.on('pageerror', e => errors.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  // сторінка має CSP без 'unsafe-eval', а вбудований waitForFunction обчислює рядок як код: опитуємо через evaluate
+  p.waitForFunction = async (fn, arg, o = {}) => { const t = Date.now(); for (;;) { const r = await p.evaluate(fn, arg); if (r) return r; if (Date.now() - t > (o.timeout || 30000)) throw new Error('waitForFunction: час очікування вичерпано'); await p.waitForTimeout(50); } };
   return p;
 }
 
