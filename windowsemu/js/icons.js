@@ -35,11 +35,16 @@ const FILES = {
 const EXT = { txt: 'txt', md: 'txt', csv: 'txt', log: 'txt', bat: 'ini', docx: 'docx', doc: 'docx', xlsx: 'xlsx', xls: 'xlsx', pptx: 'pptx', ppt: 'pptx', pdf: 'pdf', jpg: 'img', jpeg: 'img', png: 'img', gif: 'img', bmp: 'img', mp3: 'audio', wav: 'audio', mp4: 'video', avi: 'video', zip: 'zip', rar: 'zip', exe: 'exe', ini: 'ini', html: 'txt' };
 export const fileIcon = (name, s = 48) => svg(s, FILES[EXT[extOf(name)]] || FILES.file);
 
+// значок хмари на папці: зелена галочка (синхронізовано) або синє коло (триває синхронізація)
+export const cloudHook = { get: null };
+const cloudBadge = (svgStr, st) => svgStr.replace(/<\/svg>$/, `<circle cx="37" cy="37" r="10" fill="#fff"/><circle cx="37" cy="37" r="8.5" fill="${st === 'sync' ? '#0f6cbd' : st === 'warn' ? '#c4720a' : '#107c10'}"/>${st === 'warn' ? '<path d="M37 32v6M37 41v1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' : st === 'sync' ? '<path d="M33 37a4 4 0 0 1 7-2.6M41 37a4 4 0 0 1-7 2.6" stroke="#fff" stroke-width="1.8" fill="none"><animateTransform attributeName="transform" type="rotate" from="0 37 37" to="360 37 37" dur="1.2s" repeatCount="indefinite"/></path>' : '<path d="m33 37 3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none"/>'}</svg>`);
+
 // Іконка вузла файлової системи
 export function nodeIcon(n, path, s = 48) {
   if (n.type === 'dir') {
     const known = path && path.toLowerCase().startsWith(HOME.toLowerCase() + '\\') && path.split('\\').length === 4 ? Object.keys(KNOWN).find(k => k.toLowerCase() === path.split('\\')[3].toLowerCase()) : null;
-    return folderIcon(s, known);
+    const st = cloudHook.get?.(n);
+    return st ? cloudBadge(folderIcon(s, known), st) : folderIcon(s, known);
   }
   return fileIcon(n.name, s);
 }

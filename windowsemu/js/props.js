@@ -2,6 +2,7 @@
 import { parentPath, typeName, fmtDate, fmtTime, fmtSize, fmtNum, extOf, isText, validName, BAD_NAME_HINT, isProtected, USER, HOME, isInside } from './fs.js';
 import { nodeIcon, ui } from './icons.js';
 import { alertBox, esc, modal, tabs } from './ui.js';
+import { cloudOf, cloudTab, cloudBind } from './cloud.js';
 
 const OPENS = { txt: 'Блокнот', md: 'Блокнот', log: 'Блокнот', ini: 'Блокнот', bat: 'Блокнот', csv: 'Блокнот', html: 'Браузер', htm: 'Браузер', jpg: 'Фотографії', jpeg: 'Фотографії', png: 'Фотографії', gif: 'Фотографії', mp3: 'Медіапрогравач', mp4: 'Медіапрогравач', docx: 'Word', xlsx: 'Excel', pptx: 'PowerPoint', zip: 'Провідник', pdf: 'Браузер' };
 const PERMS = ['Повний доступ', 'Змінення', 'Читання й виконання', 'Перегляд вмісту папки', 'Читання', 'Записування', 'Особливі дозволи'];
@@ -58,7 +59,7 @@ export function installProps(sys) {
     const custom = `<fieldset><legend>Для якого типу ця папка?</legend><label class="fld">Оптимізувати для: <select class="inp"><option>Загальні елементи</option><option>Документи</option><option>Зображення</option><option>Музика</option><option>Відео</option></select></label><label class="chk"><input type="checkbox"> Також застосувати цей шаблон до всіх вкладених папок</label></fieldset>
       <fieldset><legend>Значки папок</legend><div class="pr-share">${nodeIcon(n, real, 40)}<p class="muted">Можна змінити значок цієї папки в поданні «Значки».</p></div><button class="btn" disabled>Змінити значок…</button></fieldset>`;
     const list = binItem ? [['general', 'Загальні', general]] : dir
-      ? [['general', 'Загальні', general], ['share', 'Спільний доступ', share], ['security', 'Безпека', security], ['versions', 'Попередні версії', versions], ['custom', 'Налаштування', custom]]
+      ? [['general', 'Загальні', general], ['share', 'Спільний доступ', share], ...(cloudOf(fs, n) ? [['cloud', 'Хмара', cloudTab(fs, n)]] : []), ['security', 'Безпека', security], ['versions', 'Попередні версії', versions], ['custom', 'Налаштування', custom]]
       : [['general', 'Загальні', general], ['security', 'Безпека', security], ['details', 'Подробиці', details], ['versions', 'Попередні версії', versions]];
     if (!dir && !binItem) n.opened = Date.now();
     const apply = api => {
@@ -81,6 +82,7 @@ export function installProps(sys) {
         const dirty = () => { api.button(2).disabled = false; };
         api.el.addEventListener('input', dirty); api.el.addEventListener('change', dirty);
         api.el.addEventListener('click', e => {
+          if (real && cloudBind(e, fs, real)) return;
           const u = e.target.closest('[data-acl]');
           if (u) { const a = acl[+u.dataset.acl]; api.$$('[data-acl]').forEach(x => x.classList.toggle('on', x === u)); api.$('[data-who]').textContent = `Дозволи для групи «${a.t.split(' (')[0]}»`; api.$('[data-perm]').innerHTML = permRows(a); }
           if (e.target.closest('[data-edit-acl]')) alertBox('Змінювати дозволи може лише адміністратор. На навчальному комп’ютері їх можна тільки переглянути — так безпечніше.', 'Безпека', 'info');

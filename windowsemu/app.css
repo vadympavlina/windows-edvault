@@ -1385,3 +1385,46 @@ html.phone, html.phone body { overflow: hidden; }
   .ss-card h1 { font-size: 19px; }
   .ss-hint { margin-top: 8px; } .ss-logo { justify-content: flex-start; margin-top: 10px; }
 }
+
+/* хмарна папка (демонстрація) */
+.cl-opt { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
+.cl-opt input { margin-top: 3px; }
+.cl-opt small { display: block; color: var(--text4); font-size: 12.5px; }
+.cl-bar { height: 8px; background: #e6e6e6; border-radius: 4px; overflow: hidden; margin: 10px 0; min-width: 260px; }
+.cl-bar span { display: block; height: 100%; width: 8%; background: var(--accent); transition: width 1.4s ease-out; }
+.cl-s { color: var(--text4); font-size: 12.5px; }
+.cl-link { background: #f3f3f3; border: 1px solid var(--line3); border-radius: 4px; padding: 6px 8px; font-family: var(--mono); font-size: 12.5px; margin: 6px 0; user-select: all; overflow-wrap: anywhere; }
+.cl-warn { color: var(--bad2); font-weight: 600; }
+
+.dlg.cw { width: 820px; max-width: calc(100vw - 40px); }
+.cw-main { display: grid; grid-template-columns: 210px 1fr; grid-template-rows: 420px auto; }
+.cw-rail { list-style: none; margin: 0; padding: 18px 14px; background: #f3f3f3; border-right: 1px solid var(--line3); display: flex; flex-direction: column; gap: 14px; grid-row: 1 / 3; }
+.cw-rail li { display: flex; gap: 10px; align-items: flex-start; color: var(--text4); }
+.cw-rail i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #9a9a9a; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; background: #fff; }
+.cw-rail li.now { color: var(--text); } .cw-rail li.now i { background: var(--accent); border-color: var(--accent2); color: #fff; }
+.cw-rail li.done i { background: #107c10; border-color: #107c10; color: #fff; }
+.cw-rail b { display: block; font-size: 13px; } .cw-rail small { display: block; font-size: 11.5px; line-height: 1.3; }
+.cw-body { padding: 18px 24px; overflow: auto; user-select: text; }
+.cw-body h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; } .cw-d { color: var(--text4); margin: 0 0 12px; font-size: 13px; }
+.cw-foot { grid-column: 2; margin: 0; } .cw-foot .btn { margin-left: 6px; }
+.cw-f { margin-top: 10px; display: flex; flex-direction: column; gap: 3px; } .cw-f label { font-size: 12.5px; font-weight: 600; } .cw-f small, .cw-body small { color: var(--text4); font-size: 12px; }
+.cw-e { color: var(--bad2); font-size: 12.5px; margin: 3px 0 0; font-weight: 600; }
+.cw-pw { display: flex; gap: 6px; } .cw-pw .inp { flex: 1; }
+.cw-m { height: 6px; background: #e6e6e6; border-radius: 3px; overflow: hidden; margin: 4px 0; } .cw-m.big { height: 10px; margin: 18px 0 10px; }
+.cw-m span { display: block; height: 100%; border-radius: 3px; background: #c42b1c; transition: width .25s; } .cw-m .s1 { background: #c42b1c; } .cw-m .s2 { background: #c4720a; } .cw-m .s3, .cw-m .s4 { background: #107c10; }
+.cw-tree { border: 1px solid var(--line3); border-radius: 6px; max-height: 210px; overflow: auto; padding: 4px; background: #fff; }
+.cw-r { display: flex; align-items: center; gap: 7px; padding: 4px 6px 4px calc(6px + var(--d) * 20px); border-radius: 4px; cursor: pointer; } .cw-r:hover { background: var(--hover); }
+.cw-r small { margin-left: auto; } .cw-r span, .cw-r b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; } .cw-r b { font-weight: 600; }
+.cw-w { font-style: normal; font-size: 11.5px; background: #fff4ce; color: #5c4400; border: 1px solid #f1d66b; border-radius: 10px; padding: 0 7px; }
+.cw-sum { margin-top: 10px; font-size: 13px; }
+.cw-o { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 8px 0; border: 1px solid var(--line3); border-radius: 8px; cursor: pointer; } .cw-o.on { border-color: var(--accent); background: #eef6fc; } .cw-o small { display: block; }
+.cw-add { display: flex; gap: 6px; } .cw-add .inp:first-child { flex: 1; }
+.cw-ml { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 5px; } .cw-ml li { display: flex; gap: 8px; align-items: center; padding: 5px 8px; border: 1px solid var(--line3); border-radius: 6px; } .cw-ml li span { flex: 1; overflow: hidden; text-overflow: ellipsis; } .cw-ml .cw-n { color: var(--text4); border-style: dashed; }
+.cw-lk { border: 1px solid var(--line3); border-radius: 8px; padding: 8px 12px; margin: 10px 0 0; } .cw-c { display: flex; gap: 8px; align-items: center; margin: 6px 0; } .cw-lkr { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.cw-t { border-collapse: collapse; width: 100%; margin: 6px 0; } .cw-t td { border-bottom: 1px solid var(--line4); padding: 6px 4px; font-size: 12.5px; vertical-align: top; overflow-wrap: anywhere; } .cw-t td:first-child { color: var(--text4); width: 32%; }
+.cw-rk { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 5px; } .cw-rk li { padding: 7px 10px; border-radius: 6px; font-size: 12.5px; border: 1px solid; } .cw-rk .bad { background: #fde7e9; border-color: #f1bbbc; color: #7a1c24; } .cw-rk .warn { background: #fff4ce; border-color: #f1d66b; color: #5c4400; } .cw-rk .info { background: #e5f0fb; border-color: #b5d3ee; color: #0f4c8a; } .cw-rk .ok { background: #e9f6e9; border-color: #b9dfb9; color: #0e5a0e; }
+.cw-ok { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; } .cw-ok > svg { color: #fff; background: #107c10; border-radius: 50%; padding: 8px; width: 42px; height: 42px; flex: none; }
+.cw-fin { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.cw-tab { padding: 4px 2px; } .cw-st { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; } .cw-st i { width: 10px; height: 10px; border-radius: 50%; background: #107c10; } .cw-st.sync i { background: #0f6cbd; } .cw-st.warn i { background: #c4720a; } .cw-st small { color: var(--text4); }
+.cw-lh { display: block; margin: 8px 0 4px; font-size: 13px; } .cw-log { background: #f6f6f6; border: 1px solid #e3e3e3; border-radius: 4px; padding: 6px 8px; font: 12px var(--mono); line-height: 1.6; max-height: 96px; overflow: auto; } .cw-log span { color: var(--text4); margin-right: 8px; }
+.cw-ml .btn { min-width: 0; padding: 4px 10px; flex: none; }

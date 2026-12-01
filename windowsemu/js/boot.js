@@ -2,7 +2,7 @@
 // яке не можна закрити. Планшет і комп'ютер працюють повноцінно. Якщо на комп'ютері звузити вікно браузера,
 // повідомлення з'являється, а після розширення — зникає, і робота продовжується.
 /* preload */
-const MODS = ["cmd.js","console.js","defender.js","explorer.js","fs.js","fw.js","icons.js","lock.js","main.js","net.js","notepad.js","procs.js","props.js","uac.js","ui.js"];
+const MODS = ["cloud.js","cmd.js","console.js","defender.js","explorer.js","fs.js","fw.js","icons.js","lock.js","main.js","net.js","notepad.js","procs.js","props.js","uac.js","ui.js"];
 /* /preload */
 const small = () => innerWidth < 600 || (matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 600);
 const block = document.getElementById('smallScreen');

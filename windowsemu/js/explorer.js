@@ -1,4 +1,5 @@
 // Емулятор Windows · Провідник: навігація, кнопки, контекстне меню, перетягування, перейменування, Кошик.
+import { cloudMenu } from './cloud.js';
 import { KNOWN, HOME, DRIVE_LABEL, DRIVE_SIZE, parentPath, nameOfPath, isInside, typeName, fmtDate, fmtTime, fmtSize, fmtNum, validName, BAD_NAME_HINT, isProtected, extOf, isText, wildcard, hasWild, FS_EVENTS, batched, lc } from './fs.js';
 import { nodeIcon, driveIcon, pcIcon, binIcon, folderIcon, appIcon, ui } from './icons.js';
 import { WM, dialog, alertBox, menu, esc, h } from './ui.js';
@@ -336,6 +337,7 @@ export class Explorer {
       one && { t: 'Відкрити', icon: 'open', kbd: 'Enter', on: () => this.openItem(one) },
       one && this.query && { t: 'Відкрити розташування файлу', icon: 'folderPlus', on: () => { const k = one.path; this.go(parentPath(k)); this.sel = new Set([k]); this.anchor = k; this.paint(); } },
       one?.node.type === 'dir' && { t: 'Відкрити в новому вікні', icon: 'open', on: () => this.sys.open('explorer', one.path) },
+      ...(one && !this.query ? cloudMenu(this.fs, one.path, one.node) : []),
       one?.node.type === 'dir' && { t: 'Відкрити в терміналі', icon: 'terminal', on: () => this.sys.open('cmd', one.path) },
       txt && { t: 'Редагувати в Блокноті', icon: appIcon('notepad', 16), on: () => this.sys.open('notepad', one.path) },
       '-',

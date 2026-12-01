@@ -2,6 +2,8 @@
 import { FS, HOME, KNOWN, DRIVE_LABEL, DRIVE_SIZE, parentPath, nameOfPath, isInside, typeName, fmtDate, fmtTime, fmtSize, fmtNum, validName, BAD_NAME_HINT, isProtected, extOf, isText, FS_EVENTS, batched, lc } from './fs.js';
 import { nodeIcon, folderIcon, driveIcon, pcIcon, binIcon, appIcon, winLogo, ui } from './icons.js';
 import { WM, dialog, alertBox, menu, closeMenu, esc, h, $, morph } from './ui.js';
+import { initCloud, cloudState } from './cloud.js';
+import { cloudHook } from './icons.js';
 import { Explorer, PC, BIN, wbr } from './explorer.js';
 import { Console } from './console.js';
 import { Notepad } from './notepad.js';
@@ -49,6 +51,7 @@ sys.addRecent = p => { sys.recent = [p, ...sys.recent.filter(x => lc(x) !== lc(p
 
 /* ═════════ Повідомлення ═════════ */
 sys.toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(sys.toast.t); sys.toast.t = setTimeout(() => t.classList.remove('on'), 2400); };
+cloudHook.get = n => cloudState(fs, n); initCloud(fs, sys);
 sys.tip = (el, msg) => {
   document.querySelectorAll('.tip').forEach(x => x.remove());
   const r = el.getBoundingClientRect(), t = h(`<div class="tip">${esc(msg)}</div>`);
