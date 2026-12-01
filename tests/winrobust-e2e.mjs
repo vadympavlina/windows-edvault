@@ -61,8 +61,9 @@ await step('браузер: Ctrl+W на останній вкладці, а по
   await p.keyboard.press('Control+w');
   await p.keyboard.press('F5');
   await p.keyboard.press('Alt+ArrowLeft');
-  await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => WinEmu.WM.wins.some(w => w.app === 'browser')), false);
+  const open = () => p.evaluate(() => WinEmu.WM.wins.some(w => w.app === 'browser'));
+  for (let i = 0; i < 40 && await open(); i++) await p.waitForTimeout(75);
+  assert.equal(await open(), false);
 });
 
 await step('пошкоджене збереження — чистий комп’ютер і підказка замість «зависання»', async () => {
