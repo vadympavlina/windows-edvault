@@ -11,6 +11,13 @@ export const EDU_SITES = {
   'pogoda.edvault': { ip: '185.199.110.24', title: 'Погода', color: '#0099bc', letter: 'П' },
   'dovidka.edvault': { ip: '185.199.110.25', title: 'Довідник термінів', color: '#5c2d91', letter: 'Д' },
   'pryz-vygraj.edvault': { ip: '45.11.20.99', title: 'Виграй приз!', color: '#e3008c', letter: '!', danger: true },
+  // сайти для уроку про фішинг: справжні й підроблені двійники (fake — підробка, у списку «Спробуйте» її не показуємо)
+  'ukrbank.edvault': { ip: '185.199.110.30', title: 'УкрБанк Онлайн', color: '#007a3d', letter: 'У' },
+  'ukrbank-verify.edvault': { ip: '45.11.20.140', title: 'УкрБанк Онлайн', color: '#007a3d', letter: 'У', fake: true },
+  'novadostavka.edvault': { ip: '185.199.110.31', title: 'Нова Доставка', color: '#d8232a', letter: 'Н' },
+  'novadostavka-pay.edvault': { ip: '45.11.20.141', title: 'Нова Доставка', color: '#d8232a', letter: 'Н', fake: true },
+  'khmarka.edvault': { ip: '185.199.110.32', title: 'Хмарка', color: '#2b88d8', letter: 'Х' },
+  'short.edvault': { ip: '45.11.20.142', title: 'Чатик', color: '#7a3fd0', letter: 'Ч', fake: true },
 };
 const OWN = { 'edvault.online': { title: 'Edvault', color: '#0f6cbd', letter: 'E' }, 'www.edvault.online': { title: 'Edvault', color: '#0f6cbd', letter: 'E' } };
 export function FAVICON(host, s = 16) {
@@ -47,6 +54,9 @@ const INDEX = [
   { url: 'https://fayly.edvault/', title: 'Файли для уроків — завантажити', text: 'Підручник, шпалери, музика, конспект, гра, архів завантаження файлів.' },
   { url: 'https://pogoda.edvault/', title: 'Погода в Україні на 5 днів', text: 'Київ Львів Одеса Харків Дніпро прогноз погода температура.' },
   { url: 'https://pryz-vygraj.edvault/', title: 'ВИ ВИГРАЛИ ТЕЛЕФОН!!! Заберіть приз', text: 'Приз виграш телефон безкоштовно акція.' },
+  { url: 'https://ukrbank.edvault/', title: 'УкрБанк Онлайн — вхід у інтернет-банкінг', text: 'Банк рахунок картка вхід інтернет-банкінг справжній сайт укрбанк.' },
+  { url: 'https://novadostavka.edvault/', title: 'Нова Доставка — відстежити посилку', text: 'Посилка доставка відстеження номер накладної.' },
+  { url: 'https://khmarka.edvault/', title: 'Хмарка — безпека облікового запису', text: 'Хмарка сервіс пароль безпека двоетапна перевірка.' },
   { url: 'https://edvault.online/', title: 'Edvault — навчальні інструменти й тренажери', text: 'Edvault тренажери інструменти навчання інформатика.' },
 ];
 function searchIndex(q) {
@@ -142,6 +152,34 @@ export function sitePage(u, ctx) {
       bind: el => { let s = 299; const tm = setInterval(() => { const b = el.querySelector('[data-timer]'); if (!b) return clearInterval(tm); s = Math.max(0, s - 1); b.textContent = `0${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
         el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); el.innerHTML = `<div class="trap">${ui('shield', 56)}<h1>Це була пастка!</h1><p>Справжній шахрай щойно отримав би ваш номер телефону й картки. Добре, що це навчальний сайт і нічого нікуди не надіслано.</p><ul><li>Ніхто не дарує телефони просто так.</li><li>Таймер «встигніть забрати» — щоб ви не встигли подумати.</li><li>Браузер попереджав червоною сторінкою, а адреса сайту була дивною.</li></ul><p><a href="https://novyny.edvault/3">Як розпізнати фішинг →</a></p></div>`; });
         return () => clearInterval(tm); } };
+  }
+
+  /* ── урок 9 «Фішинг»: справжні сайти й підробки-двійники ── */
+  const leak = (c, what) => c.sys?.phish?.leak?.(host, what);
+  const trap = (why, how) => `<div class="trap">${ui('shield', 56)}<h1>Це була пастка!</h1><p>${why}</p><p><b>Як було помітити:</b></p><ul>${how.map(x => `<li>${x}</li>`).join('')}</ul><p><b>Що робити, якби це було насправді:</b> одразу змінити пароль у справжньому сервісі, зателефонувати в банк, заблокувати картку й розповісти дорослим. Добре, що це навчальний сайт і нічого нікуди не надіслано.</p><p><a href="https://novyny.edvault/3">Як розпізнати фішинг →</a></p></div>`;
+  if (host === 'ukrbank.edvault' || host === 'ukrbank-verify.edvault') {
+    const fake = host === 'ukrbank-verify.edvault';
+    const body = `<div class="bank"><h1>${fake ? 'Підтвердження рахунку' : 'Вхід в інтернет-банкінг'}</h1>${fake ? '<p class="bank-warn">Увага! Ваш рахунок буде заблоковано. Підтвердіть дані протягом 24 годин.</p>' : '<p class="bank-note">УкрБанк ніколи не надсилає листів із посиланнями для входу й не просить код із SMS.</p>'}
+      <form class="bank-f" data-js><label>Логін<input class="inp" name="l" autocomplete="off"></label><label>Пароль<input class="inp" name="p" type="password" autocomplete="off"></label>${fake ? '<label>Код із SMS<input class="inp" name="c" autocomplete="off"></label>' : ''}<button class="btn primary">${fake ? 'Підтвердити' : 'Увійти'}</button></form></div>`;
+    return { title: 'УкрБанк Онлайн', html: shell(host, [['/', 'Головна']], body),
+      bind: (el, c) => { const f = el.querySelector('form'); f.addEventListener('submit', e => { e.preventDefault();
+        if (fake) { if (![...f.elements].some(x => x.value && x.tagName === 'INPUT')) { return; } leak(c, 'логін і пароль'); el.innerHTML = trap('Справжній шахрай щойно отримав би ваші логін, пароль і код із SMS та зміг би зняти гроші.', ['Адреса сайту ukrbank-verify.edvault, а не ukrbank.edvault: зайве слово в домені.', 'Лист лякав блокуванням і вимагав діяти негайно.', 'Справжній банк не просить код із SMS на сторінці, куди вас привів лист.', 'Замок поруч з адресою не означає, що сайт чесний: він лише каже, що з’єднання зашифроване.']); }
+        else f.outerHTML = `<div class="form-ok">${ui('check', 28)}<b>Це навчальний сайт</b><p>Тут справжній вхід не потрібен. Зверніть увагу: адреса ukrbank.edvault збігається з офіційною, а банк не просить код із листа.</p></div>`; }); } };
+  }
+  if (host === 'novadostavka.edvault') {
+    return { title: 'Нова Доставка', html: shell(host, [['/', 'Відстежити']], `<h1 class="site-t">Відстежити посилку</h1><p class="site-p">Введіть номер накладної, який вам повідомив відправник.</p><form class="site-form" data-js><label>Номер накладної<input class="inp" name="n" placeholder="839-114" autocomplete="off"></label><button class="btn primary">Відстежити</button></form><div class="trk" hidden></div>`),
+      bind: el => { const f = el.querySelector('form'), t = el.querySelector('.trk'); f.addEventListener('submit', e => { e.preventDefault(); const n = f.n.value.trim() || '839-114'; t.hidden = false; t.innerHTML = `<p><b>Посилка №${esc(n)}</b></p><p>Статус: у дорозі, прибуде завтра у відділення №12. Платити за неї на цьому етапі не потрібно.</p>`; }); } };
+  }
+  if (host === 'novadostavka-pay.edvault') {
+    return { title: 'Нова Доставка: оплата', html: shell(host, [['/pay', 'Оплата']], `<h1 class="site-t">Оплата митного збору 49 грн</h1><p class="bank-warn">Посилку буде повернено через 2 години, якщо збір не сплачено.</p><form class="site-form" data-js><label>Номер картки<input class="inp" name="c" placeholder="0000 0000 0000 0000" autocomplete="off"></label><label>Термін дії<input class="inp" name="e" placeholder="ММ/РР" autocomplete="off"></label><label>CVV-код<input class="inp" name="v" autocomplete="off"></label><button class="btn primary">Сплатити 49 грн</button></form>`),
+      bind: (el, c) => { const f = el.querySelector('form'); f.addEventListener('submit', e => { e.preventDefault(); if (![...f.elements].some(x => x.tagName === 'INPUT' && x.value)) return; leak(c, 'дані картки'); el.innerHTML = trap('Справжній шахрай щойно отримав би номер вашої картки й CVV-код та зміг би списати гроші.', ['Адреса novadostavka-pay.edvault, а не novadostavka.edvault.', 'Різкий тиск часу: «протягом 2 годин».', 'Службі доставки не потрібні дані картки, щоб відстежити посилку.']); }); } };
+  }
+  if (host === 'khmarka.edvault') {
+    return { title: 'Хмарка: безпека', html: shell(host, [['/', 'Безпека']], `<h1 class="site-t">Безпека облікового запису</h1><p class="site-p">Тут ви змінюєте пароль і вмикаєте двоетапну перевірку. Заходьте сюди самі, набравши адресу, а не за посиланнями з листів.</p><ul class="site-p"><li>Використовуйте довгий унікальний пароль.</li><li>Увімкніть двоетапну перевірку.</li><li>Ніколи не віддавайте код підтвердження іншим людям.</li></ul>`) };
+  }
+  if (host === 'short.edvault') {
+    return { title: 'Чатик: вхід', html: shell(host, [['/', 'Вхід']], `<h1 class="site-t">Увійдіть у Чатик, щоб побачити фото</h1><form class="site-form" data-js><label>Пошта або телефон<input class="inp" name="l" autocomplete="off"></label><label>Пароль<input class="inp" name="p" type="password" autocomplete="off"></label><button class="btn primary">Увійти й подивитися</button></form>`),
+      bind: (el, c) => { const f = el.querySelector('form'); f.addEventListener('submit', e => { e.preventDefault(); if (![...f.elements].some(x => x.tagName === 'INPUT' && x.value)) return; leak(c, 'логін і пароль від чату'); el.innerHTML = trap('Справжній шахрай щойно отримав би ваш пароль від чату й міг би писати вашим друзям від вашого імені.', ['Посилання було скороченим: short.edvault не показує, куди веде.', 'Лист грав на цікавості: «це ти на фото?».', 'Фото не потребує входу під вашим паролем у сторонньому сайті.']); }); } };
   }
   if (OWN[host]) return { title: 'Edvault', html: shell(host, [['/', 'Головна']], `<section class="hero"><h1>Edvault</h1><p>Навчальні інструменти й тренажери з інформатики.</p></section><p class="site-p">Ви зараз у навчальному емуляторі Windows. Тут можна сміливо пробувати: налаштовувати брандмауер, роутер, працювати з файлами й консоллю.</p>`) };
   return null;

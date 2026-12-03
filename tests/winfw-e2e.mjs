@@ -164,6 +164,7 @@ await step('вхідне правило для порту через майст�
   await p.locator('.cm-it', { hasText: 'Копіювати' }).dispatchEvent('click');
   await p.click('.ma[data-do="paste"]');
   assert.equal((await fw()).rules.filter(x => x.name === 'Сервер Minecraft').length, 2);
+  await p.click('table.rules tr.sel td >> nth=0'); // фокус на таблицю, щоб Delete дійшов до неї
   await p.keyboard.press('Delete');
   await p.click('.dlg .btn.primary');
   assert.equal((await fw()).rules.filter(x => x.name === 'Сервер Minecraft').length, 1);

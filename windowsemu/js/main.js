@@ -14,6 +14,7 @@ import { procState, SYS_PROCS, appInfo } from './procs.js';
 import { installRealtime, avStatus } from './defender.js';
 import { primary, reach, syncNET, WIFI } from './net.js';
 import { installLock } from './lock.js';
+import { stateOf, saveState } from './phish.js';
 
 const KEY = 'edvault-windows';
 const DESK = HOME + '\\Desktop';
@@ -46,6 +47,11 @@ addEventListener('pagehide', () => { if (saveT) saveNow(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) saveNow(); });
 fs.on(w => { if (w !== 'avscan') persist(); });
 sys.saveSettings = persist;
+// урок 9: сайти повідомляють, які адреси відкрито й чи вводили дані на підробці; «Пошта» перевіряє завдання за цим станом
+sys.phish = {
+  visit(host) { const st = stateOf(fs); if (!st.visited[host]) { st.visited[host] = 1; saveState(fs, st); } },
+  leak(host, what) { const st = stateOf(fs); st.leaked = [...st.leaked, host]; saveState(fs, st); },
+};
 sys.refreshAll = () => { for (const x of sys.explorers) x.render(); desktop.render(); };
 sys.addRecent = p => { sys.recent = [p, ...sys.recent.filter(x => lc(x) !== lc(p))].slice(0, 8); persist(); };
 
@@ -71,9 +77,11 @@ const openRaw = (app, path) => {
   if (LAZY[app]) return openLazy(app, path);
 };
 // великі програми підвантажуються, коли знадобляться (і заздалегідь — у вільний час після старту)
-const LAZY = { taskmgr: () => import('./taskmgr.js'), settings: () => import('./settings.js'), browser: () => import('./browser.js'), security: () => import('./firewall.js'), firewallcpl: () => import('./firewall.js'), wfmsc: () => import('./wfmsc.js'), ncpa: () => import('./netui.js') };
+const LAZY = { mail: () => import('./mail.js'), chat: () => import('./chat.js'), taskmgr: () => import('./taskmgr.js'), settings: () => import('./settings.js'), browser: () => import('./browser.js'), security: () => import('./firewall.js'), firewallcpl: () => import('./firewall.js'), wfmsc: () => import('./wfmsc.js'), ncpa: () => import('./netui.js') };
 async function openLazy(app, path) {
   const m = await LAZY[app]();
+  if (app === 'chat') { const w = WM.wins.find(x => x.app === 'chat'); if (w) { WM.focus(w); return; } return new m.Messenger(sys, path); }
+  if (app === 'mail') { const w = WM.wins.find(x => x.app === 'mail'); if (w) { WM.focus(w); return; } return new m.MailApp(sys, path); }
   if (app === 'taskmgr') { const w = WM.wins.find(x => x.app === 'taskmgr'); if (w) return WM.focus(w); return new m.TaskManager(sys, path || 'proc'); }
   if (app === 'settings') { const w = WM.wins.find(x => x.app === 'settings'); if (w) { WM.focus(w); if (path) w.app_?.go(path); return w.app_; } const a = new m.SettingsApp(sys, path); a.win.app_ = a; return a; }
   if (app === 'ncpa') { const w = WM.wins.find(x => x.app === 'ncpa'); if (w) return WM.focus(w); return new m.NetConnections(sys); }
@@ -112,7 +120,7 @@ sys.openFile = async p => {
 // «Виконати…» з Диспетчера завдань
 sys.run = (t, admin) => {
   const a = t.trim().replace(/^"|"$/g, ''), k = lc(a).replace(/\.exe$/, '');
-  const map = { cmd: admin ? 'cmd-admin' : 'cmd', notepad: 'notepad', explorer: 'explorer', taskmgr: 'taskmgr', browser: 'browser', msedge: 'browser', chrome: 'browser', 'wf.msc': 'wfmsc', wfmsc: 'wfmsc', 'ncpa.cpl': 'ncpa', ncpa: 'ncpa', 'firewall.cpl': 'firewallcpl', 'ms-settings:': 'settings', control: 'firewallcpl', calc: null };
+  const map = { cmd: admin ? 'cmd-admin' : 'cmd', mail: 'mail', chat: 'chat', messenger: 'chat', notepad: 'notepad', explorer: 'explorer', taskmgr: 'taskmgr', browser: 'browser', msedge: 'browser', chrome: 'browser', 'wf.msc': 'wfmsc', wfmsc: 'wfmsc', 'ncpa.cpl': 'ncpa', ncpa: 'ncpa', 'firewall.cpl': 'firewallcpl', 'ms-settings:': 'settings', control: 'firewallcpl', calc: null };
   if (k in map && map[k]) { sys.open(map[k]); return true; }
   if (/^(https?:\/\/|www\.)/i.test(a) || /^\d+\.\d+\.\d+\.\d+$/.test(a)) { sys.open('browser', a); return true; }
   if (/^[a-z]:/i.test(a) && fs.node(a)) { sys.openFile(fs.real(a)); return true; }
@@ -402,7 +410,7 @@ const desktop = {
 
 /* ═════════ Панель завдань ═════════ */
 const PINNED = [['explorer', 'Провідник'], ['browser', 'Браузер'], ['cmd', 'Командний рядок'], ['notepad', 'Блокнот']];
-const APP_NAME = { security: 'Безпека Windows', firewallcpl: 'Брандмауер Захисника Windows', wfmsc: 'Брандмауер Захисника Windows у режимі підвищеної безпеки', taskmgr: 'Диспетчер завдань', settings: 'Параметри', browser: 'Браузер' };
+const APP_NAME = { mail: 'Пошта', chat: 'Месенджер', security: 'Безпека Windows', firewallcpl: 'Брандмауер Захисника Windows', wfmsc: 'Брандмауер Захисника Windows у режимі підвищеної безпеки', taskmgr: 'Диспетчер завдань', settings: 'Параметри', browser: 'Браузер' };
 const tbIcon = a => appIcon({ wfmsc: 'firewall', firewallcpl: 'firewall' }[a] || a, 24);
 function renderTaskbar() {
   const act = WM.active();
@@ -488,6 +496,8 @@ const START_PINS = [
   { t: 'Командний рядок', icon: () => appIcon('cmd', 32), on: () => sys.open('cmd') },
   { t: 'Блокнот', icon: () => appIcon('notepad', 32), on: () => sys.open('notepad') },
   { t: 'Браузер', icon: () => appIcon('browser', 32), on: () => sys.open('browser') },
+  { t: 'Пошта', icon: () => appIcon('mail', 32), on: () => sys.open('mail') },
+  { t: 'Месенджер', icon: () => appIcon('chat', 32), on: () => sys.open('chat') },
   { t: 'Параметри', icon: () => appIcon('settings', 32), on: () => sys.open('settings') },
   { t: 'Диспетчер завдань', icon: () => appIcon('taskmgr', 32), on: () => sys.open('taskmgr') },
   { t: 'Безпека Windows', icon: () => appIcon('security', 32), on: () => sys.open('security') },
@@ -508,7 +518,7 @@ function closeStart() { if (!startOpen) return; startOpen = false; $('#start').h
 sys.closeStart = closeStart;
 function searchAll(q) {
   const out = [], lq = lc(q);
-  const apps = [['Провідник', 'explorer', ['explorer', 'провідник', 'файли']], ['Командний рядок', 'cmd', ['cmd', 'командний', 'консоль', 'термінал']], ['Блокнот', 'notepad', ['notepad', 'блокнот', 'текст']], ['Кошик', 'bin', ['кошик', 'recycle']], ['Безпека Windows', 'security', ['безпека', 'захисник', 'defender', 'security', 'антивірус']], ['Брандмауер Захисника Windows', 'firewallcpl', ['брандмауер', 'firewall', 'фаєрвол', 'файрвол', 'мережевий екран']], ['Брандмауер у режимі підвищеної безпеки', 'wfmsc', ['wf.msc', 'wf', 'брандмауер', 'firewall', 'правила', 'додаткові']], ['Командний рядок (адміністратор)', 'cmd-admin', ['cmd', 'адміністратор', 'admin']], ['Браузер', 'browser', ['браузер', 'browser', 'інтернет', 'edge', 'chrome', 'сайт', 'роутер']], ['Диспетчер завдань', 'taskmgr', ['диспетчер', 'taskmgr', 'task manager', 'процеси', 'служби']], ['Параметри', 'settings', ['параметри', 'налаштування', 'settings', 'скинути', 'відновлення', 'обліковий', 'пароль']], ['Мережеві підключення', 'ncpa', ['мережа', 'мережеві', 'ncpa', 'адаптер', 'ethernet', 'ip', 'wi-fi', 'wifi', 'інтернет']], ['Мережа й Інтернет', 'settings:network', ['мережа', 'інтернет', 'wi-fi', 'wifi', 'діагностика']]];
+  const apps = [['Провідник', 'explorer', ['explorer', 'провідник', 'файли']], ['Командний рядок', 'cmd', ['cmd', 'командний', 'консоль', 'термінал']], ['Блокнот', 'notepad', ['notepad', 'блокнот', 'текст']], ['Пошта', 'mail', ['mail', 'пошта', 'лист', 'email', 'фішинг']], ['Месенджер', 'chat', ['chat', 'месенджер', 'чат', 'шахрай', 'повідомлення']], ['Кошик', 'bin', ['кошик', 'recycle']], ['Безпека Windows', 'security', ['безпека', 'захисник', 'defender', 'security', 'антивірус']], ['Брандмауер Захисника Windows', 'firewallcpl', ['брандмауер', 'firewall', 'фаєрвол', 'файрвол', 'мережевий екран']], ['Брандмауер у режимі підвищеної безпеки', 'wfmsc', ['wf.msc', 'wf', 'брандмауер', 'firewall', 'правила', 'додаткові']], ['Командний рядок (адміністратор)', 'cmd-admin', ['cmd', 'адміністратор', 'admin']], ['Браузер', 'browser', ['браузер', 'browser', 'інтернет', 'edge', 'chrome', 'сайт', 'роутер']], ['Диспетчер завдань', 'taskmgr', ['диспетчер', 'taskmgr', 'task manager', 'процеси', 'служби']], ['Параметри', 'settings', ['параметри', 'налаштування', 'settings', 'скинути', 'відновлення', 'обліковий', 'пароль']], ['Мережеві підключення', 'ncpa', ['мережа', 'мережеві', 'ncpa', 'адаптер', 'ethernet', 'ip', 'wi-fi', 'wifi', 'інтернет']], ['Мережа й Інтернет', 'settings:network', ['мережа', 'інтернет', 'wi-fi', 'wifi', 'діагностика']]];
   for (const [t, a, keys] of apps) if (keys.some(k => k.startsWith(lq) || lc(t).includes(lq))) out.push({ t, sub: 'Застосунок', icon: appIcon({ bin: 'bin', wfmsc: 'firewall', firewallcpl: 'firewall', 'cmd-admin': 'cmd', 'settings:network': 'ncpa' }[a] || a, 24), on: () => a === 'settings:network' ? sys.open('settings', 'network') : sys.open(a) });
   const walk = (p, depth) => { if (depth > 8 || out.length > 14) return; for (const c of fs.list(p)) { const cp = p.replace(/\\$/, '') + '\\' + c.name; if (lc(c.name).includes(lq)) out.push({ t: c.name, sub: parentPath(cp), icon: nodeIcon(c, cp, 24), on: () => sys.openFile(cp) }); if (c.type === 'dir' && !c.attrs.s) walk(cp, depth + 1); } };
   walk(HOME, 0); walk('D:\\', 0);

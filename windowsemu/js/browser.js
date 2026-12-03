@@ -92,7 +92,7 @@ export class Browser {
     tab.view.scrollTop = 0;
     tab.view.style.zoom = this.S.zoom === 100 ? '' : this.S.zoom / 100;
     const disp = page.bind?.(tab.view, this.ctx(tab, u)); tab.dispose = typeof disp === 'function' ? disp : null;
-    if (!page.error && u.protocol !== 'browser:') { const H = this.S.history; H.unshift({ url: u.href, title: tab.title, at: Date.now() }); H.length = Math.min(H.length, 300); this.sys.saveSettings?.(); this.fs.emit('browser'); }
+    if (!page.error && u.protocol !== 'browser:') { this.sys.phish?.visit?.(u.hostname); const H = this.S.history; H.unshift({ url: u.href, title: tab.title, at: Date.now() }); H.length = Math.min(H.length, 300); this.sys.saveSettings?.(); this.fs.emit('browser'); }
     this.renderChrome();
   }
   ctx(tab, u) {
@@ -353,7 +353,7 @@ function errorPage(code, host, why) {
 // справжні сайти існують, але їх немає в навчальному інтернеті
 function offlinePage(u) {
   return { title: u.hostname, html: `<div class="err"><div class="err-ic">${appIcon('browser', 56)}</div><h1>Цього сайту немає в навчальному інтернеті</h1><p>Сайт <b>${esc(u.hostname)}</b> існує в справжньому інтернеті, але навчальний браузер відкриває лише навчальні сайти — так безпечно.</p>
-    <p>Спробуйте:</p><ul>${Object.entries(EDU_SITES).map(([h, s]) => `<li><a href="https://${h}/">${h}</a> — ${esc(s.title)}</li>`).join('')}<li><a href="http://192.168.1.1/">192.168.1.1</a> — налаштування роутера</li></ul></div>` };
+    <p>Спробуйте:</p><ul>${Object.entries(EDU_SITES).filter(([, s]) => !s.fake).map(([h, s]) => `<li><a href="https://${h}/">${h}</a> — ${esc(s.title)}</li>`).join('')}<li><a href="http://192.168.1.1/">192.168.1.1</a> — налаштування роутера</li></ul></div>` };
 }
 export function favicon(url, s = 16) {
   try { const u = new URL(url); if (u.protocol === 'browser:') return ui(u.hostname === 'history' ? 'history' : u.hostname === 'downloads' ? 'download' : u.hostname === 'bookmarks' ? 'star' : 'globe', s - 1); if (u.hostname === '192.168.1.1' || ROUTER_HOSTS.includes(u.hostname)) return appIcon('router', s); return FAVICON(u.hostname, s) || ui('globe', s - 1); } catch (e) { return ui('globe', s - 1); }
