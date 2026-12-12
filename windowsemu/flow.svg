@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <radialGradient id="sky" cx=".69" cy=".28" r=".85">
+   <stop stop-color="#def7ff"/><stop offset=".45" stop-color="#8acaff"/><stop offset="1" stop-color="#225cb7"/>
+  </radialGradient>
+  <linearGradient id="outer" x1="0" y1=".9" x2=".65" y2="0">
+   <stop stop-color="#032667"/><stop offset=".25" stop-color="#0256cf"/><stop offset=".51" stop-color="#009eff"/><stop offset=".81" stop-color="#2258dc"/><stop offset=".97" stop-color="#82e1ff"/><stop offset="1" stop-color="#ceffff"/>
+  </linearGradient>
+  <linearGradient id="silk" x1=".25" y1="0" x2=".8" y2=".9">
+   <stop stop-color="#76eaff"/><stop offset=".14" stop-color="#1a9afa"/><stop offset=".32" stop-color="#0350df"/><stop offset=".53" stop-color="#082d99"/><stop offset=".65" stop-color="#051f6c"/><stop offset=".89" stop-color="#006de0"/><stop offset="1" stop-color="#63e4ff"/>
+  </linearGradient>
+  <linearGradient id="edge" x1=".2" y1=".1" x2=".76" y2=".88">
+   <stop stop-color="#f0ffff"/><stop offset=".37" stop-color="#30cfff"/><stop offset=".59" stop-color="#0957ea"/><stop offset=".91" stop-color="#011854"/><stop offset="1" stop-color="#1252b1"/>
+  </linearGradient>
+  <g id="fold">
+   <path fill="url(#outer)" d="M-418 250C-298 171-333-129-117-353 83-561 440-419 402-247 357-39 141 199 74 411Z"/>
+   <path fill="url(#silk)" d="M-418 250C-82 25-252-178 78-403 202-486 435-392 402-247 338-360 230 159 74 411Z"/>
+   <path fill="url(#edge)" d="M-354 225C-66 45-171-283 154-419 289-475 435-355 402-247 422-386 288-457 167-410-121-296-50 50-354 225"/>
+  </g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1600v960H0z"/>
+ <g transform="translate(860 580) rotate(-12)">
+  <use href="#fold" transform="rotate(-60) scale(1.15 1.15)"/>
+  <use href="#fold" transform="rotate(-22) scale(.97 1.12)"/>
+  <use href="#fold" transform="rotate(16) scale(1.02 .91)"/>
+  <use href="#fold" transform="rotate(63) scale(1.13 .96)"/>
+  <use href="#fold" transform="rotate(110) scale(1 .84)"/>
+  <use href="#fold" transform="rotate(158) scale(.83 .76)"/>
+  <use href="#fold" transform="rotate(212) scale(.62 .75)"/>
+ </g>
+ <path fill="url(#outer)" d="M180 960C488 898 487 582 817 601 1116 618 968 285 1328 365 1015 436 1379 890 810 960Z"/>
+ <path fill="url(#silk)" d="M107 960C469 921 478 625 794 633 1094 642 1035 334 1328 365 1037 428 1316 817 848 960Z"/>
+ <path fill="url(#edge)" d="M0 960C635 938 710 440 924 696 1102 909 1256 599 1600 627V960"/>
+ <path fill="url(#silk)" d="M14 960C574 946 724 476 919 701 1127 941 1305 571 1700 647V960"/>
+</svg>

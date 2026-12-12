@@ -58,7 +58,7 @@ export const WM = {
     return win;
   },
   focus(win) {
-    if (win.min) { win.min = false; win.el.classList.remove('min'); }
+    if (win.min) { win.min = false; win.el.classList.remove('min'); win.el.inert = false; }
     win.z = ++this.z; win.el.style.zIndex = win.z;
     // за довгий урок лічильник росте без меж — час від часу стискаємо його, зберігаючи порядок вікон
     if (this.z > 5000) { this.z = 20; for (const w of [...this.wins].sort((a, b) => a.z - b.z)) { w.z = ++this.z; w.el.style.zIndex = w.z; } }
@@ -77,7 +77,7 @@ export const WM = {
     const next = this.active(); if (next) this.focus(next); else this.emit();
   },
   minimize(win) {
-    win.min = true; win.el.classList.add('min'); win.el.classList.remove('active');
+    win.min = true; win.el.inert = true; win.el.classList.add('min'); win.el.classList.remove('active');
     const next = this.active(); if (next) this.focus(next); else this.emit();
   },
   toggleMax(win) {
@@ -93,11 +93,11 @@ export const WM = {
       const b = e.target.closest('[data-act]'); if (!b) return;
       if (b.dataset.act === 'min') this.minimize(win); else if (b.dataset.act === 'max') this.toggleMax(win); else this.close(win);
     });
-    el.querySelector('.win-title').addEventListener('dblclick', e => { if (!e.target.closest('.wb')) this.toggleMax(win); });
+    el.querySelector('.win-title').addEventListener('dblclick', e => { if (!e.target.closest('.wb,.tab-add,.tab-remove,.folder-tab:not(.current)')) this.toggleMax(win); });
     // перетягування за заголовок і зміна розміру за краї
     el.addEventListener('pointerdown', e => {
       const title = e.target.closest('.win-title'), rz = e.target.dataset.rz;
-      if ((!title || e.target.closest('.wb')) && !rz) return;
+      if ((!title || e.target.closest('.wb,.tab-add,.tab-remove,.folder-tab:not(.current)')) && !rz) return;
       if (e.button !== 0) return;
       if (win.max && !title) return;
       const A = this.area().getBoundingClientRect();
@@ -122,7 +122,13 @@ export const WM = {
       const apply = () => {
         raf = 0; const ev = last; if (!ev || !s) return;
         const dx = ev.clientX - s.x, dy = ev.clientY - s.y;
-        if (!rz) { el.style.left = Math.min(A.width - 80, Math.max(-s.w + 120, s.l + dx)) + 'px'; el.style.top = Math.min(A.height - 34, Math.max(0, s.t + dy)) + 'px'; return; }
+        if (!rz) {
+          // Під час руху зсуваємо шар, не перераховуючи геометрію всього вікна.
+          s.xNext = Math.min(A.width - 80, Math.max(-s.w + 120, s.l + dx));
+          s.yNext = Math.min(A.height - 34, Math.max(0, s.t + dy));
+          el.style.translate = `${s.xNext - s.l}px ${s.yNext - s.t}px`;
+          return;
+        }
         let { l, t, w, h: hh } = s;
         if (rz.includes('e')) w = Math.min(A.width - l, Math.max(win.minW, s.w + dx));
         if (rz.includes('s')) hh = Math.min(A.height - t, Math.max(win.minH, s.h + dy));
@@ -141,6 +147,11 @@ export const WM = {
         removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
         if (raf) { cancelAnimationFrame(raf); apply(); }
         if (!started) return;
+        if (!rz && s.xNext != null) {
+          el.style.left = s.xNext + 'px';
+          el.style.top = s.yNext + 'px';
+          el.style.translate = '';
+        }
         el.classList.remove('moving');
         if (!rz && ev.type === 'pointerup' && ev.clientY - A.top < 4) this.toggleMax(win); // до верхнього краю — розгорнути
         win.onResize?.();

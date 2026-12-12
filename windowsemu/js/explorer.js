@@ -47,9 +47,10 @@ export class Explorer {
         <div class="ex-addr"><div class="crumbs"></div><input class="addr-inp" spellcheck="false" hidden></div>
         <label class="ex-search">${ui('search', 15)}<input placeholder="Пошук" spellcheck="false"></label></div>
       <div class="ex-sbar" hidden></div>
-      <div class="ex-main"><nav class="ex-side" aria-label="Папки"></nav><div class="ex-view" tabindex="0"></div></div>
+      <div class="ex-main"><nav class="ex-side" aria-label="Папки, вікно ${this.win.id.slice(1)}"></nav><div class="ex-view" tabindex="0"></div></div>
       <footer class="ex-status"></footer></div>`;
     this.$ = s => this.win.body.querySelector(s);
+    this.initTabs();
     this.bind();
     const later = batched(() => { if (!this.renaming) this.render(); });
     this.unsub = this.fs.on(w => { if (FS_EVENTS.has(w)) later(); });
@@ -58,6 +59,66 @@ export class Explorer {
     this.go(this.path, true);
   }
   // шлях існує? (папку могли видалити з консолі)
+  // Кожна вкладка зберігає стан, а DOM та підписка файлової системи спільні.
+  initTabs() {
+    this.tabs = [{}];
+    this.tabIndex = 0;
+    const title = this.win.el.querySelector('.win-title');
+    this.strip = h('<div class="folder-tabs"></div>');
+    title.prepend(this.strip);
+    this.strip.after(h(`<button class="tab-add" title="Нова вкладка" aria-label="Нова вкладка">${ui('plus',15)}</button>`));
+    title.querySelector('.tab-add').onclick = () => this.switchTab(this.tabs.length);
+    this.strip.onclick = e => {
+      const t = e.target.closest('[data-folder]');
+      if (!t) return;
+      const i = Number(t.dataset.folder);
+      if (e.target.closest('.tab-remove')) {
+        if (this.tabs.length === 1) return this.win.close();
+        this.tabs.splice(i,1);
+        if (i === this.tabIndex) return this.switchTab(Math.min(i,this.tabs.length-1),true);
+        if (i < this.tabIndex) this.tabIndex--;
+        this.drawTabs();
+      } else if (i !== this.tabIndex) this.switchTab(i);
+      else this.$('.ex-view').focus();
+    };
+    this.win.cleanup(() => clearTimeout(this.st));
+  }
+  switchTab(i, closing = false) {
+    clearTimeout(this.st);
+    const view = this.$('.ex-view');
+    if (!closing) {
+      const { path, back, fwd, sel, anchor, sf } = this;
+      this.tabs[this.tabIndex] = {path,back,fwd,sel,anchor,sf,query:this.$('.ex-search input').value.trim(),scroll:view.scrollTop};
+    }
+    const t = this.tabs[i] ??= {path:PC,back:[],fwd:[],sel:new Set(),anchor:null,sf:{...SF0},query:'',scroll:0};
+    this.tabIndex = i;
+    for (const key of ['path','back','fwd','sel','anchor','sf','query']) this[key] = t[key];
+    this.renaming = null;
+    this.$('.ex-search input').value = this.query;
+    this.render();
+    view.scrollTop = t.scroll;
+    view.focus({preventScroll:true});
+  }
+  drawTabs() {
+    const key = JSON.stringify([this.tabIndex,this.win.title,...this.tabs.map(t => t.path)]);
+    if (key === this.lastTabs) return;
+    this.lastTabs = key;
+    const name = this.win.el.querySelector('.win-name'), icon = this.win.el.querySelector('.win-ico');
+    const left = this.strip.scrollLeft;
+    this.strip.innerHTML = this.tabs.map((t,i) => {
+      const active = i === this.tabIndex;
+      const label = esc(active ? this.win.title : prettyName(this.sys,t.path));
+      return `<div data-folder="${i}" class="folder-tab${active ? ' current' : ''}">
+        <button class="tab-pick" title="${label}" aria-pressed="${active}">${active ? '' : appIcon('explorer',16)+'<span>'+label+'</span>'}</button>
+        <button class="tab-remove" aria-label="Закрити вкладку ${label}">${ui('close',11)}</button></div>`;
+    }).join('');
+    const active = this.strip.querySelector('.current');
+    active.firstElementChild.append(icon,name);
+    this.strip.scrollLeft = left;
+    if (active.offsetLeft < left) this.strip.scrollLeft = active.offsetLeft;
+    else if (active.offsetLeft + active.offsetWidth > left + this.strip.clientWidth)
+      this.strip.scrollLeft = active.offsetLeft + active.offsetWidth - this.strip.clientWidth;
+  }
   valid(p) { return p === PC || p === BIN || this.fs.isDir(p); }
   go(p, initial) {
     if (p !== PC && p !== BIN) { if (!this.fs.isDir(p)) { alertBox(`Windows не вдається знайти «${p}». Перевірте написання й повторіть спробу.`, 'Провідник', 'error'); return; } p = this.fs.real(p); }
@@ -122,6 +183,7 @@ export class Explorer {
     const title = this.query ? `Результати пошуку в «${prettyName(this.sys, this.path)}»` : prettyName(this.sys, this.path);
     this.win.setTitle(title);
     this.win.el.querySelector('.win-ico').innerHTML = this.path === BIN ? binIcon(fs.s.bin.length > 0, 16) : this.path === PC ? pcIcon(16) : nodeIcon({ type: 'dir' }, this.path, 16);
+    this.drawTabs();
     this.$('[data-nav="back"]').disabled = !this.back.length;
     this.$('[data-nav="fwd"]').disabled = !this.fwd.length;
     this.$('[data-nav="up"]').disabled = this.path === PC || this.path === BIN;
@@ -251,6 +313,7 @@ export class Explorer {
     view.addEventListener('keydown', e => {
       if (!e.target.classList.contains('ren-inp')) return;
       e.stopPropagation();
+      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyA') { e.preventDefault(); e.target.select(); }
       if (e.key === 'Enter') { e.preventDefault(); this.commitRename(); view.focus(); }
       if (e.key === 'Escape') { this.renaming = null; this.render(); view.focus(); }
     }, true);

@@ -4,7 +4,8 @@ import { WM, esc, modal } from './ui.js';
 import { USER, LOGIN, batched } from './fs.js';
 import { networkPage, networkClick } from './netui.js';
 
-const NAV = [['network', 'globe', 'Мережа й Інтернет'], ['accounts', 'person', 'Облікові записи'], ['system', 'apps', 'Система']];
+import { applyAppearance, personalPage } from './appearance.js';
+const NAV = [['personal', 'view', 'Персоналізація'],['network', 'globe', 'Мережа й Інтернет'], ['accounts', 'person', 'Облікові записи'], ['system', 'apps', 'Система']];
 
 export class SettingsApp {
   constructor(sys, page) {
@@ -15,6 +16,16 @@ export class SettingsApp {
         ${NAV.map(([k, ic, t]) => `<button class="sa-n" data-nav="${k}">${ui(ic, 18)}<span>${t}</span></button>`).join('')}</aside>
       <div class="sa-main"></div></div>`;
     this.win.body.addEventListener('click', e => {
+      const pref = e.target.closest('[data-pref]');
+      if (pref) {
+        const key = pref.dataset.pref;
+        sys.settings[key] = pref.dataset.value;
+        applyAppearance(sys.settings);
+        sys.saveSettings();
+        this.render();
+        this.win.body.querySelector(`[data-pref="${key}"][aria-pressed="true"]`).focus({preventScroll:true});
+        return;
+      }
       const n = e.target.closest('[data-nav]'); if (n) return this.go(n.dataset.nav);
       if (e.target.closest('[data-reset]')) this.reset();
       if (e.target.closest('[data-reboot]')) sys.reboot();
@@ -27,11 +38,11 @@ export class SettingsApp {
     this.win.cleanup(sys.fs.on(w => { if (w === 'net' || w === 'reset') later(); }));
     this.render();
   }
-  go(page) { if (NAV.some(n => n[0] === page)) { this.page = page; this.render(); } }
+  go(page) { if (NAV.some(n => n[0] === page)) { this.page = page; this.win.body.querySelector('.sa-main').scrollTop = 0; this.render(); } }
   render() {
     this.win.body.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === this.page));
     const main = this.win.body.querySelector('.sa-main'), top = main.scrollTop;
-    main.innerHTML = this.page === 'network' ? networkPage(this.sys) : this.page === 'accounts' ? this.accounts() : this.system();
+    main.innerHTML = this.page === 'personal' ? personalPage(this.sys.settings) : this.page === 'network' ? networkPage(this.sys) : this.page === 'accounts' ? this.accounts() : this.system();
     main.scrollTop = top;
   }
   accounts() {

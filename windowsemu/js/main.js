@@ -18,7 +18,9 @@ import { stateOf, saveState } from './phish.js';
 
 const KEY = 'edvault-windows';
 const DESK = HOME + '\\Desktop';
-const DEFAULTS = { view: 'icons', sort: 'name', desc: false, ext: true, hidden: false, wrap: true, allFiles: false };
+import { defaults, watchAppearance, applyAppearance } from './appearance.js';
+import { installPreviews } from './previews.js';
+const DEFAULTS = { ...defaults, view: 'icons', sort: 'name', desc: false, ext: true, hidden: false, wrap: true, allFiles: false };
 
 /* ═════════ Стан і збереження ═════════ */
 let saved = null, broken = false;
@@ -47,6 +49,7 @@ addEventListener('pagehide', () => { if (saveT) saveNow(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) saveNow(); });
 fs.on(w => { if (w !== 'avscan') persist(); });
 sys.saveSettings = persist;
+watchAppearance(sys.settings);
 // урок 9: сайти повідомляють, які адреси відкрито й чи вводили дані на підробці; «Пошта» перевіряє завдання за цим станом
 sys.phish = {
   visit(host) { const st = stateOf(fs); if (!st.visited[host]) { st.visited[host] = 1; saveState(fs, st); } },
@@ -154,7 +157,7 @@ sys.crash = code => {
 sys.factoryReset = () => {
   closeStart();
   for (const w of [...WM.wins]) w.close(true);
-  sys.clip = null; sys.recent = []; Object.assign(sys.settings, DEFAULTS);
+  sys.clip = null; sys.recent = []; Object.assign(sys.settings, DEFAULTS); applyAppearance(sys.settings);
   sys.routerSession = null; sys.routerLock = null; sys.routerBusy = 0;
   fs.reset(); persist(); sys.refreshAll(); renderTaskbar();
   const el = h('<div id="resetting"><div class="spin"></div><p>Скидання цього ПК</p><p class="pc"><b>0</b>%</p></div>');
@@ -362,6 +365,7 @@ const desktop = {
       e.preventDefault();
       const d = e.target.closest('.dk');
       if (!d) return menu(e.clientX, e.clientY, [
+        { t: 'Персоналізація', icon: 'view', on: () => sys.open('settings', 'personal') },
         { t: 'Вигляд', icon: 'view', sub: [{ t: 'Розширення імен файлів', check: sys.settings.ext, on: () => { sys.settings.ext = !sys.settings.ext; persist(); sys.refreshAll(); } }, { t: 'Приховані елементи', check: sys.settings.hidden, on: () => { sys.settings.hidden = !sys.settings.hidden; persist(); sys.refreshAll(); } }] },
         { t: 'Оновити', icon: 'refresh', on: () => this.render() }, '-',
         ...(sys.canUndo() ? [{ t: `Скасувати ${sys.undoName()}`, icon: 'undo', kbd: 'Ctrl+Z', on: () => sys.undo() }, '-'] : []),
@@ -424,6 +428,7 @@ function renderTaskbar() {
 }
 let tbHtml = '';
 WM.on(renderTaskbar);
+installPreviews($('#tbApps'), tbIcon);
 $('#tbApps').addEventListener('click', e => {
   const b = e.target.closest('[data-app]'); if (!b) return;
   const a = b.dataset.app, ws = WM.wins.filter(w => w.app === a).sort((x, y) => x.z - y.z);
@@ -533,7 +538,8 @@ function renderStart() {
     body.innerHTML = res.length ? `<h4>Найкращий збіг</h4><div class="st-res">${res.map((r, i) => `<button class="st-r${i === 0 ? ' first' : ''}" data-r="${i}">${r.icon}<span><b>${esc(r.t)}</b><small>${esc(r.sub)}</small></span></button>`).join('')}</div>` : `<p class="st-none">Нічого не знайдено за запитом «${esc(q)}».</p>`;
     return;
   }
-  const rec = sys.recent.filter(p => fs.node(p)).slice(0, 6);
+  const suggestions = [DESK + '\\Привіт.txt', HOME + '\\Documents\\Школа\\Розклад.txt'];
+  const rec = [...new Set([...sys.recent, ...suggestions])].filter(p => fs.node(p)?.type === 'file' && !fs.node(p).attrs.h).slice(0, 6);
   body.innerHTML = `<h4>Закріплені</h4><div class="st-pins">${START_PINS.map((p, i) => `<button class="st-pin" data-p="${i}">${p.icon()}<span>${p.t}</span></button>`).join('')}</div>
     <h4>Рекомендовані</h4>${rec.length ? `<div class="st-rec">${rec.map(p => { const n = fs.node(p); return `<button class="st-r" data-open="${esc(p)}">${nodeIcon(n, p, 28)}<span><b>${esc(n.name)}</b><small>${esc(parentPath(p))}</small></span></button>`; }).join('')}</div>` : '<p class="st-none">Тут з’являться файли, які ви нещодавно відкривали в Блокноті.</p>'}`;
 }
