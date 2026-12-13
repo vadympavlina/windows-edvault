@@ -1682,7 +1682,7 @@ html.phone, html.phone body { overflow: hidden; }
 [data-theme=dark] .tm-note { background:var(--panel); }
 [data-theme=dark] .win[data-app=explorer] .win-title { background:#181818; }
 [data-theme=dark] .tab-pick,.tab-add,.tab-remove { color:var(--text); }
-[data-wallpaper=flow],[data-value=flow] { --wall:url(flow.svg); }
+[data-wallpaper=flow],[data-value=flow] { --wall:url(flow.jpg); }
 #lock:not(.hc) { background:var(--wall) center/cover; }
 html:not([data-wallpaper=bloom]) #lock:not(.hc)::before { background:linear-gradient(#041b4494,#041632bb),var(--wall) center/cover; }
 
@@ -1747,3 +1747,8 @@ html:not([data-wallpaper=bloom]) #lock:not(.hc)::before { background:linear-grad
   .web-strip small { display:none; }
 }
 @media(max-height:620px) { .edge-main { margin:5px auto; } .edge-home header { padding:9px 18px; } }
+
+/* Контраст білого годинника на світлій ділянці «Синіх хвиль». */
+[data-wallpaper=flow] #lock:not(.hc) .lk-face {
+  background:linear-gradient(#052b675c,transparent 60%),var(--wall) center/cover;
+}
