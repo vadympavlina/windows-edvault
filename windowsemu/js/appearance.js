@@ -1,7 +1,11 @@
 // Усі значення, зокрема зі старого збереження, проходять через білий список.
 const choices = {
   theme: { light: 'Світла', dark: 'Темна', auto: 'Як у системі' },
-  wallpaper: { flow: 'Сині хвилі', bloom: 'Синій цвіт', dusk: 'Сутінки', lake: 'Гірське озеро', silk: 'Шовк' },
+  wallpaper: {
+    flow: 'Сині хвилі', bloom: 'Синій цвіт', mint: 'М’ятні арки',
+    lake: 'Гірське озеро', dusk: 'Сутінки', aurora: 'Полярне сяйво',
+    silk: 'Шовк', prism: 'Призма', dunes: 'Золоті дюни'
+  },
   accent: { blue: 'Синій', teal: 'Бірюзовий', violet: 'Фіолетовий', rose: 'Малиновий' },
   effects: { auto: 'Автоматично', lite: 'Економно', full: 'Усі ефекти' }
 };
@@ -23,10 +27,13 @@ export function watchAppearance(s) {
 }
 export function personalPage(s) {
   const options = key => Object.entries(choices[key]).map(([v,t]) =>
-    `<button data-pref="${key}" data-value="${v}" aria-pressed="${v === s[key]}" title="${t}" aria-label="${t}">${key === 'wallpaper' || key === 'accent' ? '' : t}</button>`).join('');
+    `<button data-pref="${key}" data-value="${v}" aria-pressed="${v === s[key]}" title="${t}" aria-label="${t}">${key === 'wallpaper' ? `<img src="windowsemu/walls/thumbs/${v}.jpg" alt=""><span>${t}</span>` : key === 'accent' ? '' : t}</button>`).join('');
   return `<div class="sa-crumb">Персоналізація</div>
-    <div class="wall-sample"><div></div></div>
-    <h3>Фон робочого стола</h3><div class="pref-row">${options('wallpaper')}</div>
+    <div class="wall-current">
+      <div class="wall-sample" aria-hidden="true"><div></div></div>
+      <div><h3>Фон робочого стола</h3><span>${choices.wallpaper[s.wallpaper]}</span></div>
+    </div>
+    <div class="pref-row wall-gallery">${options('wallpaper')}</div>
     <h3>Тема</h3><div class="pref-row">${options('theme')}</div>
     <h3>Колір акценту</h3><div class="pref-row">${options('accent')}</div>
     <h3>Візуальні ефекти</h3><div class="pref-row">${options('effects')}</div>

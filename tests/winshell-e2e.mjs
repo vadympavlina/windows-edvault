@@ -32,6 +32,20 @@ try {
   await step('персоналізація зберігається після перезапуску',async () => {
     await p.click('#icons',{button:'right',position:{x:1200,y:600}});
     await p.getByText('Персоналізація',{exact:true}).first().click();
+    const tiles = p.locator('.wall-gallery button');
+    await tiles.first().waitFor();
+    assert.equal(await tiles.count(),9);
+    await p.locator('.wall-gallery img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+    for (const key of await tiles.evaluateAll(items => items.map(item => item.dataset.value))) {
+      await p.click('[data-pref=wallpaper][data-value=' + key + ']');
+      assert.equal(await p.getAttribute('html','data-wallpaper'),key);
+      await p.locator('#desk').evaluate(async (desk, id) => {
+        const image = new Image();
+        image.src = getComputedStyle(desk).backgroundImage.slice(5,-2);
+        if (!image.src.endsWith('/' + id + '.jpg')) throw Error(image.src);
+        await image.decode();
+      }, key);
+    }
     for (const value of ['dark','lake','teal','lite']) await p.click(`[data-value="${value}"]`);
     await p.reload();
     await signIn(p);
