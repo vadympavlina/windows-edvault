@@ -20,7 +20,7 @@ const KEY = 'edvault-windows';
 const DESK = HOME + '\\Desktop';
 import { defaults, watchAppearance, applyAppearance } from './appearance.js';
 import { installPreviews } from './previews.js';
-const DEFAULTS = { ...defaults, view: 'icons', sort: 'name', desc: false, ext: true, hidden: false, wrap: true, allFiles: false };
+const DEFAULTS = { ...defaults, web: true, view: 'icons', sort: 'name', desc: false, ext: true, hidden: false, wrap: true, allFiles: false };
 
 /* ═════════ Стан і збереження ═════════ */
 let saved = null, broken = false;
